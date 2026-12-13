@@ -1,34 +1,33 @@
 # Tallal AI — Multi-Model Chatbot
 
-A standalone AI chatbot website with secure server-side adapters for **OpenAI, Claude, Gemini and Perplexity Search**.
+A Vercel-ready chatbot that routes one conversation interface to OpenAI, Claude, Gemini, or Perplexity Search through server-side API adapters.
 
-## Important model note
+## Case study
 
-This project does not copy or retrain proprietary models. It gives one interface to provider APIs and keeps each secret on the server. Provider usage may incur charges according to each provider's account and model pricing.
+**Problem:** A chatbot UI becomes more useful when users can compare providers and switch capabilities without changing the product surface.
 
-## Features
+**Approach:** The frontend sends a provider, prompt, and bounded conversation history to `/api/chat`. The serverless route selects the provider adapter, keeps API keys in environment variables, normalizes the response, and returns citations when the search provider supplies them.
 
-- Model selector: OpenAI, Claude, Gemini and Perplexity Search.
-- General-purpose assistant mode.
-- Perplexity current-information/search mode with citations.
-- Conversation history sent only to the selected provider.
-- Serverless `/api/chat` router.
-- No provider key in frontend or Git history.
-- Mobile responsive standalone website.
-- Easy iframe/embed path for other websites.
+**Result:** The project demonstrates multi-provider integration, API boundary design, input limits, provider-specific request formats, and deployment-aware secret handling in a small standalone product.
 
-## Required Vercel environment variables
-
-Add these in **Vercel Project Settings → Environment Variables**:
+## Architecture
 
 ```text
-OPENAI_API_KEY
-ANTHROPIC_API_KEY
-GOOGLE_GENERATIVE_AI_API_KEY
-PERPLEXITY_API_KEY
+responsive UI → /api/chat → provider adapter → normalized response
+                                  ├─ OpenAI
+                                  ├─ Anthropic
+                                  ├─ Gemini
+                                  └─ Perplexity Search + citations
 ```
 
-Use Production (and Preview if desired). Redeploy after saving variables.
+## What is implemented
+
+- Provider selector for OpenAI, Claude, Gemini, and Perplexity Search.
+- Serverless `POST /api/chat` endpoint.
+- Bounded history and prompt length before provider calls.
+- Provider keys read only from server-side environment variables.
+- Explicit errors for missing configuration and unsupported providers.
+- Responsive standalone interface with an embed path.
 
 ## Run locally
 
@@ -37,18 +36,26 @@ npm install
 npx vercel dev
 ```
 
-Copy `.env.example` to `.env.local`, add keys locally, and never commit that file.
+Copy `.env.example` to `.env.local`, add the provider keys you plan to use, and never commit that file.
 
 ## Deploy
 
-This repository is Vercel-ready. The API route is `api/chat.js` and the standalone UI is `index.html`.
+The repository is structured for Vercel. The API route is `api/chat.js`; the UI is `index.html`.
 
-## Embed on another website
+## Engineering decisions
 
-After deployment, add a link or iframe to the standalone URL. For a production embed, use an iframe with a minimum height of 700px:
+- **One route, multiple adapters:** keeps the client independent from provider-specific payloads.
+- **Server-side secrets:** the browser never receives provider keys.
+- **Bounded context:** limits the amount of conversation data sent to external APIs.
 
-```html
-<iframe src="https://YOUR-CHATBOT-DOMAIN.vercel.app" title="Tallal AI" style="width:100%;min-height:700px;border:0;border-radius:16px"></iframe>
-```
+## Limitations and next steps
 
-Do not put provider keys in the embedding website.
+The demo needs production hardening before public use, including authentication, rate limiting, stricter CORS, provider timeouts, usage tracking, and automated tests for adapter failures.
+
+## Stack
+
+JavaScript · serverless functions · Vercel · REST APIs · HTML/CSS
+
+## Author
+
+Built by **Kiani Tallal**.
